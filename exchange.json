@@ -1,0 +1,27 @@
+{
+  "main": "agent-network.yaml",
+  "name": "HRAgentNetworkProject",
+  "classifier": "agent-network",
+  "organizationId": "011e50c0-7632-4e64-8506-8813c5bc3451",
+  "descriptorVersion": "1.0.0",
+  "tags": [],
+  "metadata": {
+    "variables": {
+      "openai": {
+        "apiKey": {
+          "description": "GSET OpenAI API key",
+          "default": ""
+        },
+        "modelName": {
+          "description": "GSET OpenAI LLM Model Name",
+          "default": "gpt-oss-120b",
+          "secret": false
+        }
+      }
+    }
+  },
+  "dependencies": [],
+  "groupId": "011e50c0-7632-4e64-8506-8813c5bc3451",
+  "assetId": "hragentnetworkproject",
+  "version": "1.0.0"
+}

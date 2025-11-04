@@ -1,0 +1,15 @@
+{
+  "assetId": "workday-agent-v1",
+  "groupId": "011e50c0-7632-4e64-8506-8813c5bc3451",
+  "version": "1.0.0",
+  "description": "",
+  "tags": [],
+  "name": "Workday Agent",
+  "metadata": {
+    "properties": {
+      "protocol": "a2a",
+      "platform": "workday",
+      "source": "urn:gav:011e50c0-7632-4e64-8506-8813c5bc3451:hragentnetworkproject:1.0.0"
+    }
+  }
+}

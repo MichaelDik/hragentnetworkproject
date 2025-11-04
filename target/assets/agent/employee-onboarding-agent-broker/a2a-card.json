@@ -1,0 +1,39 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Employee Onboarding Agent Broker",
+  "description": "This agent acts as a broker for employee onboarding, orchestrating the process by leveraging various available tools to ensure new employees are registered with all the systems required for their daily operations.",
+  "url": "${ingressgw.url}/employee-onboarding-agent-broker",
+  "capabilities": {
+    "pushNotifications": true
+  },
+  "version": "1.0.0",
+  "securitySchemes": {},
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "onboarding-agent",
+      "name": "Onboarding Agent",
+      "description": "This agent acts as a broker, orchestrating the use of various specialized tools and agents (including MCP) to effectively manage employee onboarding.",
+      "examples": [
+        "Onboard a new sales employee. Their name is 'Alex Smith', email is 'alex.smith@example.com', and phone number is '555-123-4567'"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "tags": [
+        "onboarding"
+      ]
+    }
+  ]
+}

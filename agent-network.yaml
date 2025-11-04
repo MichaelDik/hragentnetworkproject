@@ -1,0 +1,184 @@
+schemaVersion: 1.0.0
+label: Enterprise Agent Network
+brokers:
+    employee-onboarding-agent-broker:
+        card:
+            protocolVersion: 0.3.0
+            name: Employee Onboarding Agent Broker
+            description: This agent acts as a broker for employee onboarding, orchestrating the process by leveraging various available tools to ensure new employees are registered with all the systems required for their daily operations.
+            url: ${ingressgw.url}/employee-onboarding-agent-broker
+            capabilities:
+                pushNotifications: true
+            version: 1.0.0
+            securitySchemes: {}
+            defaultInputModes:
+                - application/json
+                - text/plain            
+            defaultOutputModes:
+                - application/json
+            skills:
+                - id: onboarding-agent  
+                  name: Onboarding Agent
+                  description: This agent acts as a broker, orchestrating the use of various specialized tools and agents (including MCP) to effectively manage employee onboarding.
+                  examples:
+                    - Onboard a new sales employee. Their name is 'Alex Smith', email is 'alex.smith@example.com', and phone number is '555-123-4567'
+                  inputModes:
+                    - application/json
+                    - text/plain                          
+                  outputModes:
+                    - application/json
+                    - text/plain        
+                  tags: [onboarding]
+        spec:
+            llm:
+                ref:
+                    name: gset-open-ai
+                configuration:
+                    model: gpt-oss-120b
+            instructions:
+            - |
+                You are the Employee Onboarding Orchestrator. Coordinate onboarding of a new employee across the systems needed for day-to-day work.
+                  ## The process for onboarding an employee is:
+                - Onboard in Workday :Create the new-hire record. Fetch the address using available tools and do not ask for it unless you are not sure how to get it. 
+                - Onboard in Salesforce: create the employee's CRM profile in Salesforce. 
+                - Since this a long running task send a slack update using tool SlackMcpServer.send_status_update to update the status of actions taken so far. It should be a human readable summary something like {
+                {
+                "message": "Workday and Salesforce onboarding completed and working on next steps....",
+                "contextId": "<fetch-the-context-id-from-input>"
+                }
+                - Request employee laptop: submit a laptop request in Zendesk. 
+                - Request employee badge: initiate the employee badge request.
+                - send a slack update using tool SlackMcpServer.send_status_update to update the status of actions taken so far. It should be a human readable summary something like {
+                {
+                "message": "Zendesk and Badge onboarding completed and working on next steps....",
+                "contextId": "<fetch-the-context-id-from-input>"
+                }
+                - IT system setup: provision the ping id system for the employee.
+                ## Final Response 
+                - Return a plain-text human readable summary of the actions taken representing all the steps not just the final step. Format it using bullet points. DO NOT include any tool name in the summary
+            
+            links:
+              - agent:
+                  ref:
+                    name: workday-agent-v1
+              - agent:
+                  ref:
+                    name: badging-agent-v1
+              - agent:
+                  ref:
+                    name: salesforce-agent-v1
+              - agent:
+                  ref:
+                    name: zendesk-agent-v1
+              - agent:
+                  ref:
+                    name: it-agent-v1
+            tools:
+                - mcp:
+                      ref:
+                          name: talent-pool-mcp-v1
+                      allowed:                        # Allowlist specific tools
+                         - TalentPoolMcpServer.match_email_to_address
+                - mcp:
+                      ref:
+                          name: slack-mcp-v1
+                      allowed:                        # Allowlist specific tools
+                         - SlackMcpServer.send_status_update
+agents:
+    workday-agent-v1:
+        label: Workday Agent
+        metadata:
+            protocol: a2a
+            platform: Workday
+    badging-agent-v1:
+        label: Badging Agent
+        metadata:
+            protocol: a2a
+            platform: badging
+    salesforce-agent-v1:
+        label: Salesforce Agent
+        metadata:
+            protocol: a2a
+            platform: Salesforce
+    zendesk-agent-v1:
+        label: Zendesk Agent
+        metadata:
+            protocol: a2a
+            platform: Zendesk
+    it-agent-v1:
+        label: IT Agent
+
+        metadata:
+            protocol: a2a
+            platform: IT
+mcpServers:
+    talent-pool-mcp-v1:
+        label: Talent Pool MCP Server
+        metadata:
+            transport:
+                kind: streamableHttp
+                path: /mcp/talent-pool
+    slack-mcp-v1:
+        label: Slack MCP Server
+        metadata:
+            transport:
+                kind: streamableHttp
+                path: /mcp/slack
+llmProviders:
+    gset-open-ai:
+        label: OpenAI
+        description: OpenAI LLM Provider
+        metadata:
+            platform: OpenAI
+connections:
+    workday-agent-v1:
+        kind: agent
+        ref:
+            name: workday-agent-v1
+        spec:
+            url: https://workday-agent-v1-2p52mj.5sc6y6-4.usa-e2.cloudhub.io/workday-agent/
+    badging-agent-v1:
+        kind: agent
+        ref:
+            name: badging-agent-v1
+        spec:
+            url: https://badging-agent-v1-2p52mj.5sc6y6-4.usa-e2.cloudhub.io/badge-agent/
+    salesforce-agent-v1:
+        kind: agent
+        ref:
+            name: salesforce-agent-v1
+        spec:
+            url: https://salesforce-agent-v1-2p52mj.5sc6y6-2.usa-e2.cloudhub.io/salesforce-agent/
+    zendesk-agent-v1:
+        kind: agent
+        ref:
+            name: zendesk-agent-v1
+        spec:
+            url: https://zendesk-agent-v1-2p52mj.5sc6y6-3.usa-e2.cloudhub.io/zendesk/
+    it-agent-v1:
+        kind: agent
+        ref:
+            name: it-agent-v1
+        spec:
+            url: https://it-agent-v1-2p52mj.5sc6y6-4.usa-e2.cloudhub.io/pingid/
+    talent-pool-mcp-v1:
+        kind: mcp
+        ref:
+            name: talent-pool-mcp-v1
+        spec:
+            url: https://talent-pool-mcp-v1-2p52mj.5sc6y6-1.usa-e2.cloudhub.io/
+    slack-mcp-v1:
+        kind: mcp
+        ref:
+            name: slack-mcp-v1
+        spec:
+            url: https://slack-mcp-server-inkbh1.paga8m.usa-w1.cloudhub.io/
+    my-open-ai-connection:
+        kind: llm
+        ref:
+            name: gset-open-ai
+        spec:
+            url: https://maf-llm.demos.mulesoft.com/v1
+            configuration:
+                apiKey: ${openai.apiKey}
+                timeout: 600000

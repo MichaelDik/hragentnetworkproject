@@ -1,0 +1,26 @@
+{
+  "configs": [
+    "mule-agent.xml"
+  ],
+  "secureProperties": [],
+  "supportedJavaVersions": [],
+  "redeploymentEnabled": true,
+  "name": "011e50c0-7632-4e64-8506-8813c5bc3451:hragentnetworkproject:1.0.0",
+  "minMuleVersion": "4.9.7",
+  "requiredProduct": "MULE_EE",
+  "classLoaderModelLoaderDescriptor": {
+    "id": "mule",
+    "attributes": {
+      "exportedPackages": [],
+      "exportedResources": [
+        "log4j2.xml",
+        "config.yaml",
+        "mule-agent.xml"
+      ]
+    }
+  },
+  "bundleDescriptorLoader": {
+    "id": "mule",
+    "attributes": {}
+  }
+}

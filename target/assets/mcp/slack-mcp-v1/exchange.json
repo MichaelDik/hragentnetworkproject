@@ -1,0 +1,15 @@
+{
+  "assetId": "slack-mcp-v1",
+  "groupId": "011e50c0-7632-4e64-8506-8813c5bc3451",
+  "version": "1.0.0",
+  "description": "",
+  "tags": [],
+  "name": "Slack MCP Server",
+  "metadata": {
+    "properties": {
+      "transport": "streamablehttp",
+      "platform": "other",
+      "source": "urn:gav:011e50c0-7632-4e64-8506-8813c5bc3451:hragentnetworkproject:1.0.0"
+    }
+  }
+}

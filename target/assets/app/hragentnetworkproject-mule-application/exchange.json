@@ -1,0 +1,11 @@
+{
+  "assetId": "hragentnetworkproject-mule-application",
+  "groupId": "011e50c0-7632-4e64-8506-8813c5bc3451",
+  "version": "1.0.0",
+  "main": "mule-application.jar",
+  "description": "",
+  "tags": [],
+  "name": "HRAgentNetworkProject",
+  "metadata": {},
+  "dependencies": []
+}

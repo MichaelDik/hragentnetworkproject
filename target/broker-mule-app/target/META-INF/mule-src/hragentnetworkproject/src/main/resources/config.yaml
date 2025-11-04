@@ -1,0 +1,7 @@
+agentregistry:
+  url: http://localhost:8081
+http:
+  port: "8081"
+openai:
+  apiKey: ""
+  modelName: gpt-oss-120b

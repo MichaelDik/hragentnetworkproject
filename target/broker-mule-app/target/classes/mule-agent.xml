@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:a2a="http://www.mulesoft.org/schema/mule/a2a" xmlns:ms_einstein_ai="http://www.mulesoft.org/schema/mule/ms-einstein-ai" xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp" xmlns:agents_broker="http://www.mulesoft.org/schema/mule/agents-broker" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd&#xa;http://www.mulesoft.org/schema/mule/a2a http://www.mulesoft.org/schema/mule/a2a/current/mule-a2a.xsd&#xa;http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd&#xa;http://www.mulesoft.org/schema/mule/ms-einstein-ai http://www.mulesoft.org/schema/mule/ms-einstein-ai/current/mule-ms-einstein-ai.xsd&#xa;http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd&#xa;http://www.mulesoft.org/schema/mule/agents-broker http://www.mulesoft.org/schema/mule/agents-broker/current/mule-agents-broker.xsd&#xa;http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd&#xa;http://www.mulesoft.org/schema/mule/oauth http://www.mulesoft.org/schema/mule/oauth/current/mule-oauth.xsd">
+  <configuration-properties file="config.yaml"/>
+  <http:listener-config name="http-listener-config">
+    <http:listener-connection host="0.0.0.0" port="${http.port}" readTimeout="60000"/>
+  </http:listener-config>
+  <a2a:server-config name="employee-onboarding-agent-broker-a2a-listener-config">
+    <a2a:connection listenerConfig="http-listener-config" agentPath="/employee-onboarding-agent-broker"/>
+    <a2a:card name="Employee Onboarding Agent Broker" url="http://localhost:8081/employee-onboarding-agent-broker" version="1.0.0" protocolVersion="0.3.0">
+      <a2a:description><![CDATA[This agent acts as a broker for employee onboarding, orchestrating the process by leveraging various available tools to ensure new employees are registered with all the systems required for their daily operations.]]></a2a:description>
+      <a2a:skills>
+        <a2a:agent-skill id="onboarding-agent" name="Onboarding Agent">
+          <a2a:description><![CDATA[This agent acts as a broker, orchestrating the use of various specialized tools and agents (including MCP) to effectively manage employee onboarding.]]></a2a:description>
+          <a2a:tags>
+            <a2a:tag value="onboarding"/>
+          </a2a:tags>
+          <a2a:examples>
+            <a2a:example value="Onboard a new sales employee. Their name is 'Alex Smith', email is 'alex.smith@example.com', and phone number is '555-123-4567'"/>
+          </a2a:examples>
+          <a2a:input-modes>
+            <a2a:input-mode value="application/json"/>
+            <a2a:input-mode value="text/plain"/>
+          </a2a:input-modes>
+          <a2a:output-modes>
+            <a2a:output-mode value="application/json"/>
+            <a2a:output-mode value="text/plain"/>
+          </a2a:output-modes>
+        </a2a:agent-skill>
+      </a2a:skills>
+      <a2a:capabilities streaming="false" stateTransitionHistory="false" pushNotifications="true"/>
+      <a2a:provider organization="null" url="null"/>
+      <a2a:default-input-modes>
+        <a2a:default-input-mode value="application/json"/>
+        <a2a:default-input-mode value="text/plain"/>
+      </a2a:default-input-modes>
+      <a2a:default-output-modes>
+        <a2a:default-output-mode value="application/json"/>
+      </a2a:default-output-modes>
+      <a2a:security-schemes/>
+    </a2a:card>
+  </a2a:server-config>
+  <agents_broker:config name="Employee_Onboarding_Agent_Broker">
+    <agents_broker:openai-connection modelName="gpt-oss-120b" apiKey="-" url="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/gset-open-ai/${connections.gset-open-ai.default}"/>
+  </agents_broker:config>
+  <a2a:client-config name="employee-onboarding-agent-broker-workday-agent-v1-a2a-client-config">
+    <a2a:client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/workday-agent-v1/${connections.workday-agent-v1.default}" requestTimeout="60"/>
+  </a2a:client-config>
+  <a2a:client-config name="employee-onboarding-agent-broker-badging-agent-v1-a2a-client-config">
+    <a2a:client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/badging-agent-v1/${connections.badging-agent-v1.default}" requestTimeout="60"/>
+  </a2a:client-config>
+  <a2a:client-config name="employee-onboarding-agent-broker-salesforce-agent-v1-a2a-client-config">
+    <a2a:client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/salesforce-agent-v1/${connections.salesforce-agent-v1.default}" requestTimeout="60"/>
+  </a2a:client-config>
+  <a2a:client-config name="employee-onboarding-agent-broker-zendesk-agent-v1-a2a-client-config">
+    <a2a:client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/zendesk-agent-v1/${connections.zendesk-agent-v1.default}" requestTimeout="60"/>
+  </a2a:client-config>
+  <a2a:client-config name="employee-onboarding-agent-broker-it-agent-v1-a2a-client-config">
+    <a2a:client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/it-agent-v1/${connections.it-agent-v1.default}" requestTimeout="60"/>
+  </a2a:client-config>
+  <mcp:client-config name="employee-onboarding-agent-broker-talent-pool-mcp-v1-mcp-client-config" clientName="talent-pool-mcp-v1" clientVersion="1.0.0">
+    <mcp:streamable-http-client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/talent-pool-mcp-v1/${connections.talent-pool-mcp-v1.default}" requestTimeout="60"/>
+  </mcp:client-config>
+  <mcp:client-config name="employee-onboarding-agent-broker-slack-mcp-v1-mcp-client-config" clientName="slack-mcp-v1" clientVersion="1.0.0">
+    <mcp:streamable-http-client-connection serverUrl="${egressgw.url}/011e50c0-7632-4e64-8506-8813c5bc3451/slack-mcp-v1/${connections.slack-mcp-v1.default}" requestTimeout="60"/>
+  </mcp:client-config>
+  <flow name="employee-onboarding-agent-broker-flow">
+    <a2a:task-listener config-ref="employee-onboarding-agent-broker-a2a-listener-config"/>
+    <agents_broker:agent-loop taskId="#[attributes.taskId]" contextId="#[attributes.contextId]" apiInstanceId="#[attributes.headers.'x-anypoint-api-instance-id']" config-ref="Employee_Onboarding_Agent_Broker">
+      <agents_broker:prompt><![CDATA[#[payload.message.parts.text joinBy "\n" onNull ""]]]></agents_broker:prompt>
+      <agents_broker:instructions><![CDATA[You are the Employee Onboarding Orchestrator. Coordinate onboarding of a new employee across the systems needed for day-to-day work.
+  ## The process for onboarding an employee is:
+- Onboard in Workday :Create the new-hire record. Fetch the address using available tools and do not ask for it unless you are not sure how to get it. 
+- Onboard in Salesforce: create the employee's CRM profile in Salesforce. 
+- Since this a long running task send a slack update using tool SlackMcpServer.send_status_update to update the status of actions taken so far. It should be a human readable summary something like {
+{
+"message": "Workday and Salesforce onboarding completed and working on next steps....",
+"contextId": "<fetch-the-context-id-from-input>"
+}
+- Request employee laptop: submit a laptop request in Zendesk. 
+- Request employee badge: initiate the employee badge request.
+- send a slack update using tool SlackMcpServer.send_status_update to update the status of actions taken so far. It should be a human readable summary something like {
+{
+"message": "Zendesk and Badge onboarding completed and working on next steps....",
+"contextId": "<fetch-the-context-id-from-input>"
+}
+- IT system setup: provision the ping id system for the employee.
+## Final Response 
+- Return a plain-text human readable summary of the actions taken representing all the steps not just the final step. Format it using bullet points. DO NOT include any tool name in the summary
+]]></agents_broker:instructions>
+      <agents_broker:mcp-servers>
+        <agents_broker:mcp-server mcpClientConfigRef="employee-onboarding-agent-broker-talent-pool-mcp-v1-mcp-client-config"/>
+        <agents_broker:mcp-server mcpClientConfigRef="employee-onboarding-agent-broker-slack-mcp-v1-mcp-client-config"/>
+      </agents_broker:mcp-servers>
+      <agents_broker:a2a-clients>
+        <agents_broker:a2a-client a2aClientConfigRef="employee-onboarding-agent-broker-workday-agent-v1-a2a-client-config"/>
+        <agents_broker:a2a-client a2aClientConfigRef="employee-onboarding-agent-broker-badging-agent-v1-a2a-client-config"/>
+        <agents_broker:a2a-client a2aClientConfigRef="employee-onboarding-agent-broker-salesforce-agent-v1-a2a-client-config"/>
+        <agents_broker:a2a-client a2aClientConfigRef="employee-onboarding-agent-broker-zendesk-agent-v1-a2a-client-config"/>
+        <agents_broker:a2a-client a2aClientConfigRef="employee-onboarding-agent-broker-it-agent-v1-a2a-client-config"/>
+      </agents_broker:a2a-clients>
+    </agents_broker:agent-loop>
+  </flow>
+</mule>
